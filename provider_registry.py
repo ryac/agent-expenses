@@ -1,7 +1,10 @@
 from functools import lru_cache
 from openai import AsyncOpenAI
-from agents import OpenAIChatCompletionsModel, set_tracing_disabled
+from agents import ModelSettings, OpenAIChatCompletionsModel, set_tracing_disabled
+from openai.types.shared import Reasoning
 import os
+
+REASONING_EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 
 PROVIDERS = {
     "openai":     {"base_url": None,                                                        "key_env": "OPENAI_API_KEY"},
@@ -28,3 +31,13 @@ def build_model():
         return model_name  # SDK default: Responses API + trace uploads
     set_tracing_disabled(True)  # traces upload to OpenAI and need an OpenAI key
     return OpenAIChatCompletionsModel(model=model_name, openai_client=_client(provider))
+
+def build_model_settings() -> ModelSettings:
+    """Opt-in reasoning control. Unset EXPENSES_REASONING_EFFORT sends nothing,
+    so models that don't accept the parameter are unaffected."""
+    effort = os.getenv("EXPENSES_REASONING_EFFORT", "").strip().lower()
+    if not effort:
+        return ModelSettings()
+    if effort not in REASONING_EFFORTS:
+        raise ValueError(f"Unknown EXPENSES_REASONING_EFFORT {effort!r}; choose from {list(REASONING_EFFORTS)}")
+    return ModelSettings(reasoning=Reasoning(effort=effort))

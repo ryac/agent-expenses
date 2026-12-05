@@ -13,7 +13,7 @@ from agents import Agent, Runner, function_tool, trace
 import logging
 import threading
 from guardrails import validate_sql, UnsafeSQLError
-from provider_registry import build_model
+from provider_registry import build_model, build_model_settings
 
 
 load_dotenv(override=True)
@@ -167,6 +167,7 @@ The current datetime is {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         agent = Agent(
             name="Expenses Agent",
             model=build_model(),
+            model_settings=build_model_settings(),
             instructions=instructions,
             tools=[run_sql],
         )
