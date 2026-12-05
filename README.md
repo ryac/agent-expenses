@@ -72,6 +72,9 @@ uv run python ingest.py
 # 2. Configure the model provider in .env
 #    EXPENSES_PROVIDER=openai | openrouter | gemini | grok | deepseek | ollama
 #    EXPENSES_MODEL=<model name>       (default: gpt-4.1)
+#    EXPENSES_REASONING_EFFORT=none | minimal | low | medium | high | xhigh | max
+#                                      (optional; unset sends nothing. "none" turns thinking
+#                                       off on Ollama models like qwen3.5)
 #    plus the provider's key: OPENAI_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, XAI_API_KEY, DEEPSEEK_API_KEY
 
 # 3. Start the API (binds to 127.0.0.1:8000)
